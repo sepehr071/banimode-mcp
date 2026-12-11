@@ -11,7 +11,8 @@ async def call(client, name, args):
 
 async def test_bm_search(client):
     data = await call(client, "bm_search", {"query": "مانتو", "sort": "cheapest", "limit": 10, "size": "M"})
-    assert data["total"] > 50 and len(data["products"]) == 10
+    assert data["total"] >= len(data["products"]) == 10
+    assert all("M" in p["sizes"] for p in data["products"])
     prices = [p["final_price"] for p in data["products"]]
     assert prices == sorted(prices) and prices[0] > 1000
 
@@ -25,7 +26,7 @@ async def test_bm_browse_and_lookups(client):
     cats = await call(client, "bm_categories", {"query": "مانتو"})
     assert cats["categories"]
     data = await call(client, "bm_browse", {"category_id": cats["categories"][0]["id"], "limit": 5})
-    assert data["total"] > 10 and data["products"]
+    assert 0 < len(data["products"]) <= min(data["total"], 5)
     brands = await call(client, "bm_brands", {"query": "ایکات"})
     assert any(b["en_name"] == "Ecut" for b in brands["brands"])
     data = await call(client, "bm_browse", {"brand_id": brands["brands"][0]["id"], "limit": 5})
